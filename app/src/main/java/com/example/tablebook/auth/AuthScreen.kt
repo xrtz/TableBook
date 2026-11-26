@@ -1,5 +1,16 @@
 package com.example.tablebook.auth
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.tablebook.feature.booking.R as BookingResources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,11 +54,20 @@ fun AuthScreen(
     Scaffold { insets ->
         Column(
             modifier = Modifier.fillMaxSize().padding(insets).imePadding().verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 42.dp),
+                .padding(horizontal = 20.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
+            Box(
+                Modifier.widthIn(max = 380.dp).fillMaxWidth().height(164.dp).clip(RoundedCornerShape(24.dp)),
+                contentAlignment = Alignment.BottomStart,
+            ) {
+                Image(painterResource(BookingResources.drawable.evening_floor), contentDescription = null,
+                    modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
+                Text(stringResource(R.string.app_name), Modifier.padding(18.dp),
+                    style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+            }
             when (session) {
                 SessionState.LOADING -> {
                     if (operation.error != null) {

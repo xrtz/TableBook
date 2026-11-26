@@ -57,18 +57,21 @@ fun AdminScreen(model: AdminViewModel, logoutBusy: Boolean, logoutError: Boolean
         Column(Modifier.padding(padding).padding(horizontal = 16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.admin_title), style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.booking_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                 TextButton(onClick = onLogout, enabled = enabled) { Text(stringResource(R.string.booking_logout)) }
             }
             if (!enabled) LinearProgressIndicator(Modifier.fillMaxWidth())
             val error = if (logoutError) R.string.booking_connection else state.error?.message()
             error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-            TextButton(onClick = model::refresh, enabled = enabled) { Text(stringResource(R.string.booking_refresh)) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.admin_title), Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
+                TextButton(onClick = model::refresh, enabled = enabled) { Text(stringResource(R.string.booking_refresh)) }
+            }
             val hall = state.hall
             val day = state.day
             val plan = state.plan
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item {
+                if (state.halls.size > 1) item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(state.halls, key = { it.id }) { option ->
                             FilterChip(hall == option, { model.chooseHall(option) }, { Text(option.name) }, enabled = enabled)
@@ -104,13 +107,14 @@ fun AdminScreen(model: AdminViewModel, logoutBusy: Boolean, logoutError: Boolean
                 if (entries.isEmpty() && enabled) item { Text(stringResource(R.string.admin_empty)) }
                 items(entries, key = { it.reservation.id }) { entry ->
                     val zone = requireNotNull(hall).zone
-                    val start = entry.reservation.startsAt.atZone(zone).format(displayDateTime)
-                    val end = entry.reservation.endsAt.atZone(zone).format(displayDateTime)
+                    val start = entry.reservation.startsAt.atZone(zone)
+                    val end = entry.reservation.endsAt.atZone(zone)
+                    val endFormat = if (start.toLocalDate() == end.toLocalDate()) displayTime else displayDateTime
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(R.string.booking_table_number, entry.tableLabel),
-                                style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(R.string.booking_interval, start, end))
+                                style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.booking_interval, start.format(displayDateTime), end.format(endFormat)))
                             Text(stringResource(entry.status.message()))
                             if (entry.guestEmail.isNotBlank()) Text(entry.guestEmail)
                             Text(stringResource(R.string.admin_guest_count, entry.reservation.guestCount))
@@ -221,3 +225,4 @@ private fun ScheduleDialog(
 
 private val inputDateTime = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm")
 private val displayDateTime = DateTimeFormatter.ofPattern("dd.MM HH:mm")
+private val displayTime = DateTimeFormatter.ofPattern("HH:mm")

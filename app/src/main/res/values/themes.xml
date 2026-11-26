@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.TableBook" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.TableBook" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#321718</item>
+        <item name="android:colorAccent">#F3B6AC</item>
+    </style>
 </resources>

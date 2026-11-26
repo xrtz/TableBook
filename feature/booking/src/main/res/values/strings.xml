@@ -1,6 +1,9 @@
 <resources>
     <string name="booking_title">TableBook</string>
     <string name="booking_logout">Выйти</string>
+    <string name="booking_filter_date">Дата</string>
+    <string name="booking_filter_guests">Гости</string>
+    <string name="booking_filter_time">Время</string>
     <string name="booking_floor">План зала</string>
     <string name="booking_mine">Мои брони</string>
     <string name="booking_no_halls">Залы пока недоступны</string>
@@ -18,10 +21,11 @@
     <string name="booking_table_free">Свободен</string>
     <string name="booking_table_unavailable">Недоступен</string>
     <string name="booking_entrance">Вход</string>
+    <string name="booking_reception_desk">Стойка администратора</string>
     <string name="booking_reset_zoom">Сбросить масштаб</string>
     <string name="booking_interval">%1$s–%2$s</string>
     <string name="booking_success">✓ Стол %1$s забронирован с %2$s до %3$s</string>
-    <string name="booking_confirm">Забронировать на 2 часа</string>
+    <string name="booking_confirm">Забронировать</string>
     <string name="booking_no_reservations">У вас пока нет броней</string>
     <string name="booking_cancel">Отменить бронь</string>
     <string name="booking_cancel_question">Отменить эту бронь?</string>
@@ -38,7 +42,7 @@
     <string name="booking_status_seated">Гости за столом</string>
     <string name="booking_status_completed">Завершена</string>
     <string name="booking_status_cancelled">Отменена</string>
-    <string name="admin_title">Администрирование</string>
+    <string name="admin_title">Журнал броней</string>
     <string name="admin_all_statuses">Все статусы</string>
     <string name="admin_all_tables">Все столы</string>
     <string name="admin_new">Новая бронь</string>
@@ -61,6 +65,6 @@
         <item quantity="one">%d гость</item>
         <item quantity="few">%d гостя</item>
         <item quantity="many">%d гостей</item>
-        <item quantity="other">%d гостей</item>
+        <item quantity="other">%d чел.</item>
     </plurals>
 </resources>
