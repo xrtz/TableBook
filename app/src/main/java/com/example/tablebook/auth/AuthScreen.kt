@@ -25,7 +25,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import com.example.tablebook.feature.booking.GlassScaffold
+import com.example.tablebook.feature.booking.glassSurface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,7 +52,7 @@ fun AuthScreen(
     onRestore: () -> Unit,
     onClearError: () -> Unit,
 ) {
-    Scaffold { insets ->
+    GlassScaffold { insets ->
         Column(
             modifier = Modifier.fillMaxSize().padding(insets).imePadding().verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 24.dp),
@@ -100,7 +101,7 @@ private fun AuthForm(
     var password by remember { mutableStateOf("") }
     var register by rememberSaveable { mutableStateOf(false) }
     val action = if (register) R.string.auth_register else R.string.auth_login
-    Column(Modifier.widthIn(max = 380.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.widthIn(max = 380.dp).fillMaxWidth().glassSurface().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(action), style = MaterialTheme.typography.headlineSmall)
         OutlinedTextField(
             value = email, onValueChange = { email = it; onClearError() },

@@ -42,6 +42,11 @@
     <string name="booking_status_seated">Гости за столом</string>
     <string name="booking_status_completed">Завершена</string>
     <string name="booking_status_cancelled">Отменена</string>
+    <string name="booking_free_count">%1$d из %2$d</string>
+    <string name="admin_role">Администратор</string>
+    <string name="admin_bookings_count">Броней</string>
+    <string name="admin_people_count">Гостей</string>
+    <string name="admin_actions">Действия</string>
     <string name="admin_title">Журнал броней</string>
     <string name="admin_all_statuses">Все статусы</string>
     <string name="admin_all_tables">Все столы</string>

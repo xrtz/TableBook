@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.animation.AnimatedContent
@@ -24,15 +23,15 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.DatePicker
@@ -63,23 +62,16 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import java.time.format.TextStyle
 
 @Composable
 fun BookingScreen(model: BookingViewModel, logoutBusy: Boolean, logoutError: Boolean, onLogout: () -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     val busy = state.working || logoutBusy
-    Scaffold { insets ->
+    BackHandler(enabled = state.showReservations) { model.showReservations(false) }
+    GlassScaffold { insets ->
         Column(Modifier.fillMaxSize().padding(insets).padding(horizontal = 16.dp)) {
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.booking_title), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { model.showReservations(!state.showReservations) }, enabled = !busy) {
-                        Text(stringResource(if (state.showReservations) R.string.booking_floor else R.string.booking_mine))
-                    }
-                    TextButton(onClick = onLogout, enabled = !busy) { Text(stringResource(R.string.booking_logout)) }
-                }
-            }
+            BrandBar(!busy, onLogout)
             if (state.loading || busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             val error = if (logoutError) R.string.booking_connection
                 else state.bookingError?.message() ?: state.creationFailure?.message()
@@ -95,10 +87,12 @@ fun BookingScreen(model: BookingViewModel, logoutBusy: Boolean, logoutError: Boo
                 }
             }
             if (state.showReservations) {
-                Reservations(state, busy, model::cancelReservation, model::refresh)
+                Box(Modifier.weight(1f)) { Reservations(state, busy, model::cancelReservation, model::refresh) }
             } else {
                 FloorContent(model, state, busy)
             }
+            GlassTabs(stringResource(R.string.booking_floor), stringResource(R.string.booking_mine),
+                state.showReservations, !busy, model::showReservations)
         }
     }
 }
@@ -109,12 +103,22 @@ private fun ColumnScope.FloorContent(model: BookingViewModel, state: BookingStat
     val hall = state.hall
     val plan = state.plan
     if (hall == null || plan == null) {
-        if (!state.loading && state.bookingError == null) Text(stringResource(R.string.booking_no_halls))
+        Box(Modifier.weight(1f)) {
+            if (!state.loading && state.bookingError == null) Text(stringResource(R.string.booking_no_halls))
+        }
         return
     }
     val start = state.start.atZone(hall.zone).toLocalDateTime()
     val available = plan.tables.filter { it.table.id in state.available }
     LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(stringResource(R.string.booking_floor), style = MaterialTheme.typography.headlineLarge)
+                if (state.halls.size == 1) Text(hall.name, style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         if (state.halls.size > 1) item {
             Box {
                 var hallsOpen by remember { mutableStateOf(false) }
@@ -134,7 +138,7 @@ private fun ColumnScope.FloorContent(model: BookingViewModel, state: BookingStat
         }
         state.confirmed?.let { reservation ->
             item {
-                Card(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().glassSurface()) {
                     val label = plan.tables.firstOrNull { it.table.id == reservation.tableId }?.label
                         ?: reservation.tableId.toString()
                     Text(
@@ -150,7 +154,12 @@ private fun ColumnScope.FloorContent(model: BookingViewModel, state: BookingStat
             FloorMap(plan, state.available, state.guests, state.selected?.table?.id, !busy && !state.loading, model::select)
         }
         item {
-            Text(stringResource(R.string.booking_available_tables), style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(stringResource(R.string.booking_available_tables), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.booking_free_count, available.size, plan.tables.size),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (available.isEmpty() && !state.loading && state.bookingError == null) {
                 Text(stringResource(R.string.booking_no_tables))
             }
@@ -166,7 +175,7 @@ private fun ColumnScope.FloorContent(model: BookingViewModel, state: BookingStat
                         shape = CircleShape,
                         border = null,
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            containerColor = Color.White.copy(alpha = .10f),
                             labelColor = MaterialTheme.colorScheme.onSurface,
                             selectedContainerColor = MaterialTheme.colorScheme.primary,
                             selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
@@ -179,10 +188,7 @@ private fun ColumnScope.FloorContent(model: BookingViewModel, state: BookingStat
     val selected = state.selected
     BackHandler(enabled = selected != null) { model.select(null) }
     AnimatedVisibility(visible = selected != null) {
-        if (selected != null) Surface(
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ) {
+        if (selected != null) Box(Modifier.fillMaxWidth().glassSurface()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -191,9 +197,7 @@ private fun ColumnScope.FloorContent(model: BookingViewModel, state: BookingStat
                         timeFormat.format(state.start.plusSeconds(7200).atZone(hall.zone))),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Button(onClick = model::confirm, enabled = !busy && !state.loading) {
-                    Text(stringResource(R.string.booking_confirm))
-                }
+                GlassAction(stringResource(R.string.booking_confirm), !busy && !state.loading, model::confirm)
             }
         }
     }
@@ -204,7 +208,7 @@ private fun ColumnScope.FloorContent(model: BookingViewModel, state: BookingStat
 private fun BookingFilters(start: LocalDateTime, guests: Int, busy: Boolean, changeTime: (LocalDateTime) -> Unit, changeGuests: (Int) -> Unit) {
     var picker by rememberSaveable { mutableStateOf<Picker?>(null) }
     var guestMenu by rememberSaveable { mutableStateOf(false) }
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Box(Modifier.fillMaxWidth().glassSurface()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             VisitField(stringResource(R.string.booking_filter_date), shortDateFormat.format(start),
                 Modifier.weight(1.4f), !busy) { picker = Picker.DATE }
@@ -283,26 +287,47 @@ private fun VisitField(label: String, value: String, modifier: Modifier, enabled
 @Composable
 private fun Reservations(state: BookingState, busy: Boolean, cancel: (Long) -> Unit, refresh: () -> Unit) {
     var pending by remember(state.showReservations) { mutableStateOf<OwnedReservation?>(null) }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text(stringResource(R.string.booking_mine), style = MaterialTheme.typography.headlineLarge)
-            TextButton(onClick = refresh, enabled = !busy && !state.loading) { Text(stringResource(R.string.booking_refresh)) }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.booking_mine), Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge)
+                TextButton(onClick = refresh, enabled = !busy && !state.loading) { Text(stringResource(R.string.booking_refresh)) }
+            }
             if (state.reservations.isEmpty() && !state.loading && state.bookingError == null) {
-                Text(stringResource(R.string.booking_no_reservations))
+                Text(stringResource(R.string.booking_no_reservations), Modifier.fillMaxWidth()
+                    .padding(top = 12.dp).glassSurface().padding(20.dp))
             }
         }
         items(state.reservations, key = { it.reservation.id }) { owned ->
             val reservation = owned.reservation
             val from = reservation.startsAt.atZone(owned.zone)
             val to = reservation.endsAt.atZone(owned.zone)
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(owned.hallName, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    Text(stringResource(R.string.booking_table_number, owned.tableLabel), style = MaterialTheme.typography.titleLarge)
-                    Text(dateFormat.format(from))
-                    Text(stringResource(R.string.booking_interval, timeFormat.format(from), timeFormat.format(to)))
-                    Text(pluralStringResource(R.plurals.booking_guests, reservation.guestCount, reservation.guestCount))
-                    Text(stringResource(owned.status.message()))
+            Column(Modifier.fillMaxWidth().glassSurface().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.background(Color.White.copy(alpha = .12f), RoundedCornerShape(14.dp))
+                        .padding(horizontal = 10.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(from.dayOfMonth.toString(), style = MaterialTheme.typography.headlineMedium)
+                        Text(from.month.getDisplayName(TextStyle.SHORT_STANDALONE, cafeLocale),
+                            style = MaterialTheme.typography.labelMedium)
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(owned.hallName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.booking_table_number, owned.tableLabel), style = MaterialTheme.typography.titleLarge)
+                    }
+                    Text(from.year.toString(), style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                HorizontalDivider(color = Color.White.copy(alpha = .15f))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.booking_interval, timeFormat.format(from),
+                        if (from.toLocalDate() == to.toLocalDate()) timeFormat.format(to) else endDateTime.format(to)),
+                        Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text(pluralStringResource(R.plurals.booking_guests, reservation.guestCount, reservation.guestCount),
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    StatusPill(owned.status)
                     if (owned.status == ReservationStatus.CONFIRMED && reservation.startsAt.isAfter(Instant.now())) {
                         TextButton(onClick = { pending = owned }, enabled = !busy) { Text(stringResource(R.string.booking_cancel)) }
                     }
@@ -328,7 +353,7 @@ private fun Reservations(state: BookingState, busy: Boolean, cancel: (Long) -> U
 private enum class Picker { DATE, TIME }
 private val cafeLocale = java.util.Locale.forLanguageTag("ru")
 private val shortDateFormat = DateTimeFormatter.ofPattern("d MMMM", cafeLocale)
-private val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(cafeLocale)
+private val endDateTime = DateTimeFormatter.ofPattern("dd.MM HH:mm")
 private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 fun BookingError.message(): Int = when (this) {

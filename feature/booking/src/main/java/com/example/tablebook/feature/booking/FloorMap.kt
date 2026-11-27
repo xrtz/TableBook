@@ -82,13 +82,13 @@ private fun FloorMapContent(
 ) {
     var scale by remember(plan.tables, plan.width, plan.height) { mutableFloatStateOf(1f) }
     var translation by remember(plan.tables, plan.width, plan.height) { mutableStateOf(Offset.Zero) }
-    val frame = RoundedCornerShape(20.dp)
+    val frame = RoundedCornerShape(24.dp)
     val palette = MaterialTheme.colorScheme
     val portrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT && plan.width > plan.height
-    val ratio = if (portrait) (plan.height.toFloat() / plan.width).coerceAtLeast(.80f) else plan.width.toFloat() / plan.height
+    val ratio = if (portrait) (plan.height.toFloat() / plan.width).coerceAtLeast(.98f) else plan.width.toFloat() / plan.height
     Box(
         Modifier.fillMaxWidth()
-            .clip(frame).background(palette.surfaceVariant).border(1.dp, palette.outlineVariant, frame)
+            .clip(frame).border(1.dp, Brush.linearGradient(listOf(Color(0xA0FFE4DE), Color(0x32FFFFFF), Color(0x6699BBCA))), frame)
             .pointerInput(plan) {
                 detectTransformGestures { center, pan, zoom, _ ->
                     val target = (scale * zoom).coerceIn(1f, 3f)
@@ -179,14 +179,14 @@ private fun TableTile(table: FloorTable, available: Boolean, selected: Boolean, 
     val label = stringResource(R.string.booking_table_accessibility, table.label, chairs)
     val description = stringResource(state)
     val usable = admin || (canFit && available)
-    val candlelight = Color(0xFFFFC677)
+    val candlelight = Color(0xFFFFC8CD)
     val light by animateFloatAsState(if (selected) 1f else 0f, label = "candle-light")
-    val rim = if (usable) Color(0xFFCB9464) else Color(0xFFC2AAB4)
+    val rim = if (usable) Color(0xFFE4BAB3) else Color(0xFFC2AAB4)
     val fill by animateColorAsState(
         when {
-            selected -> Color(0xFF82502D)
-            usable -> Color(0xFF693D28)
-            else -> Color(0xFF493947)
+            selected -> Color(0xFF975464)
+            usable -> Color(0xFF61434C)
+            else -> Color(0xFF39353E)
         },
         label = "table-fill",
     )
@@ -218,7 +218,7 @@ private fun TableTile(table: FloorTable, available: Boolean, selected: Boolean, 
                 val angle = index * 360f / count
                 rotate(angle, center) {
                     val weight = (chairProgress - index).coerceIn(0f, 1f)
-                    val leather = lerp(Color(0xFF5E3941), Color(0xFFAF7550), weight)
+                    val leather = lerp(Color(0xFF5E3941), Color(0xFFB78581), weight)
                     val cushion = Brush.verticalGradient(listOf(lerp(leather, Color.White, .18f), leather, lerp(leather, Color.Black, .35f)),
                         startY = side * .04f, endY = side * .23f)
                     drawRoundRect(cushion, Offset(center.x - side * .115f, side * .04f),
@@ -228,25 +228,20 @@ private fun TableTile(table: FloorTable, available: Boolean, selected: Boolean, 
         }
         Box(
             Modifier.fillMaxSize(.74f).clip(shape)
-                .background(Brush.linearGradient(listOf(lerp(fill, Color.White, .10f), fill, lerp(fill, Color.Black, .22f))), shape)
+                .background(Brush.linearGradient(listOf(lerp(fill, Color.White, .33f), fill.copy(alpha = .91f), lerp(fill, Color.Black, .19f))), shape)
                 .border(if (selected) 2.dp else 1.dp, if (selected) candlelight else rim, shape)
                 .indication(interaction, LocalIndication.current),
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 val side = size.minDimension
-                // Fine grain stays inside the clipped tabletop as the map zooms.
-                for (grain in 1..8) {
-                    val y = side * grain / 9f
-                    drawLine(Color.Black.copy(alpha = .085f), Offset(0f, y), Offset(side, y - side * .14f), .6.dp.toPx())
-                }
                 val lamp = Offset(center.x, side * .22f)
                 if (usable) {
                     val radius = side * (.16f + light * .24f)
-                    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFAF4C).copy(alpha = .22f + light * .38f),
+                    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFB3C0).copy(alpha = .22f + light * .38f),
                         Color.Transparent), lamp, radius), radius, lamp)
-                    drawCircle(Color(0xFFDE9B53), side * .055f, lamp)
-                    drawCircle(Color(0xFFFFEDC0), side * .027f, lamp)
+                    drawCircle(Color(0xFFD8A4AD), side * .055f, lamp)
+                    drawCircle(Color(0xFFFFE8E9), side * .027f, lamp)
                 } else {
                     val lock = Offset(center.x, side * .79f)
                     val r = side * .052f
