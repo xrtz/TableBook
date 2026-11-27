@@ -1,5 +1,11 @@
 package com.example.tablebook.domain.booking
 
+import com.example.tablebook.domain.booking.model.BookingDraft
+import com.example.tablebook.domain.booking.model.BookingTable
+import com.example.tablebook.domain.booking.model.ConfirmedReservation
+import com.example.tablebook.domain.booking.model.CreateReservationResult
+import com.example.tablebook.domain.booking.repository.BookingRepository
+import com.example.tablebook.domain.booking.usecase.CreateReservationUseCase
 import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

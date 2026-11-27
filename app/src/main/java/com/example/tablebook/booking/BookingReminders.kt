@@ -22,10 +22,11 @@ import androidx.work.workDataOf
 import com.example.tablebook.MainActivity
 import com.example.tablebook.R
 import com.example.tablebook.TableBookApplication
-import com.example.tablebook.domain.booking.BookingError
-import com.example.tablebook.domain.booking.BookingException
-import com.example.tablebook.domain.booking.OwnedReservation
-import com.example.tablebook.domain.booking.ReservationStatus
+import com.example.tablebook.data.booking.ReservationSnapshot
+import com.example.tablebook.domain.booking.model.BookingError
+import com.example.tablebook.domain.booking.model.BookingException
+import com.example.tablebook.domain.booking.model.OwnedReservation
+import com.example.tablebook.domain.booking.model.ReservationStatus
 import java.time.Duration
 import java.time.Instant
 import java.time.format.DateTimeFormatter

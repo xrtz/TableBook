@@ -5,8 +5,8 @@ import android.content.Intent
 import android.os.Binder
 import com.example.tablebook.BuildConfig
 import com.example.tablebook.TableBookApplication
-import com.example.tablebook.auth.AuthException
-import com.example.tablebook.auth.SessionRepository
+import com.example.tablebook.data.auth.AuthException
+import com.example.tablebook.data.auth.SessionRepository
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,7 +94,6 @@ class BookingEventsService : Service() {
                 try {
                     if (sessions.refreshAfterUnauthorized(access) == null) return
                 } catch (_: AuthException) {
-                    // Retry after a temporary network error.
                 }
             }
             delay(backoff)

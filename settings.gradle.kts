@@ -23,4 +23,4 @@ rootProject.name = "TableBook"
 include(":app")
 include(":domain:booking")
 include(":feature:booking")
- 
+include(":data:booking")

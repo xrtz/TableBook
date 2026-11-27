@@ -1,4 +1,5 @@
 plugins {
+    id("org.jetbrains.kotlin.kapt")
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
@@ -52,6 +53,9 @@ android {
 }
 
 dependencies {
+    implementation(project(":data:booking"))
+    implementation("com.google.dagger:dagger:2.52")
+    kapt("com.google.dagger:dagger-compiler:2.52")
     implementation(project(":domain:booking"))
     implementation(project(":feature:booking"))
     implementation(libs.androidx.work)

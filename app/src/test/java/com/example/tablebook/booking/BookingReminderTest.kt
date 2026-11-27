@@ -1,8 +1,9 @@
 package com.example.tablebook.booking
 
-import com.example.tablebook.domain.booking.ConfirmedReservation
-import com.example.tablebook.domain.booking.OwnedReservation
-import com.example.tablebook.domain.booking.ReservationStatus
+import com.example.tablebook.domain.booking.model.ConfirmedReservation
+import com.example.tablebook.domain.booking.model.Hall
+import com.example.tablebook.domain.booking.model.OwnedReservation
+import com.example.tablebook.domain.booking.model.ReservationStatus
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.concurrent.TimeUnit

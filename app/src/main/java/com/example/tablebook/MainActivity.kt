@@ -1,6 +1,5 @@
 package com.example.tablebook
 
-import android.app.Application
 import android.Manifest
 import android.content.ComponentName
 import android.content.Context
@@ -11,62 +10,38 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.tablebook.auth.AuthScreen
-import com.example.tablebook.auth.AuthViewModel
-import com.example.tablebook.auth.HttpAuthApi
-import com.example.tablebook.auth.KeystoreSessionStorage
-import com.example.tablebook.auth.SessionRepository
-import com.example.tablebook.auth.SessionState
-import com.example.tablebook.booking.HttpBookingRepository
+import com.example.tablebook.auth.presentation.ui.AuthScreen
+import com.example.tablebook.auth.presentation.viewmodel.AuthViewModel
 import com.example.tablebook.booking.BookingEventsService
-import com.example.tablebook.booking.BookingReminderScheduler
-import com.example.tablebook.domain.booking.ChangeReservationStatusUseCase
-import com.example.tablebook.domain.booking.CreateReservationForGuestUseCase
-import com.example.tablebook.domain.booking.CreateReservationUseCase
-import com.example.tablebook.domain.booking.LoadBookingPlanUseCase
-import com.example.tablebook.domain.booking.MoveReservationUseCase
-import com.example.tablebook.feature.booking.BookingScreen
-import com.example.tablebook.feature.booking.AdminScreen
-import com.example.tablebook.feature.booking.AdminViewModel
-import com.example.tablebook.feature.booking.BookingViewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.tablebook.data.auth.SessionState
+import com.example.tablebook.feature.booking.presentation.ui.AdminScreen
+import com.example.tablebook.feature.booking.presentation.ui.BookingScreen
+import com.example.tablebook.feature.booking.presentation.viewmodel.AdminViewModel
+import com.example.tablebook.feature.booking.presentation.viewmodel.BookingViewModel
 import com.example.tablebook.ui.theme.TableBookTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-
-class TableBookApplication : Application() {
-    internal val reminders by lazy { BookingReminderScheduler(this) }
-    internal val sessions by lazy {
-        SessionRepository(HttpAuthApi(BuildConfig.API_URL), KeystoreSessionStorage(this)) { reminders.stop(it) }
-    }
-    internal val booking by lazy {
-        HttpBookingRepository(BuildConfig.API_URL, sessions) { scope -> reminders.sync(scope) }
-    }
-}
 
 class MainActivity : ComponentActivity() {
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -77,36 +52,10 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-    private val adminModel by viewModels<AdminViewModel> {
-        viewModelFactory {
-            initializer {
-                val booking = (application as TableBookApplication).booking
-                AdminViewModel(
-                    booking,
-                    CreateReservationForGuestUseCase(booking),
-                    MoveReservationUseCase(booking),
-                    ChangeReservationStatusUseCase(booking),
-                )
-            }
-        }
-    }
-    private val bookingModel by viewModels<BookingViewModel> {
-        viewModelFactory {
-            initializer {
-                val booking = (application as TableBookApplication).booking
-                BookingViewModel(booking, LoadBookingPlanUseCase(booking), CreateReservationUseCase(booking))
-            }
-        }
-    }
-    private val model by viewModels<AuthViewModel> {
-        object : ViewModelProvider.Factory {
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                val sessions = (application as TableBookApplication).sessions
-                @Suppress("UNCHECKED_CAST")
-                return AuthViewModel(sessions) as T
-            }
-        }
-    }
+    private val factory get() = (application as TableBookApplication).component.viewModels()
+    private val adminModel by viewModels<AdminViewModel> { factory }
+    private val bookingModel by viewModels<BookingViewModel> { factory }
+    private val model by viewModels<AuthViewModel> { factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

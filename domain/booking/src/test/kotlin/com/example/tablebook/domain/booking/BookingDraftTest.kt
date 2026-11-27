@@ -1,5 +1,9 @@
 package com.example.tablebook.domain.booking
 
+import com.example.tablebook.domain.booking.model.BookingDraft
+import com.example.tablebook.domain.booking.model.BookingTable
+import com.example.tablebook.domain.booking.model.BookingValidation
+import com.example.tablebook.domain.booking.model.validate
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
